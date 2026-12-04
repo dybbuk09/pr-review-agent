@@ -1,0 +1,62 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Application logs
+logs/
+*.log
+*.log.*
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Python build and distribution
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Temporary review directories
+tmp/
+temp/
+pr-review-*/
+
+# Local Claude configuration
+.claude/
+CLAUDE.local.md
+
+# IDE and editor configurations
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# macOS system files
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Local launchd configuration
+com.pr-review-agent.plist
+
+# Local credentials
+credentials.json
+secrets.json
+*.pem
+*.key

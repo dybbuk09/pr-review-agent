@@ -1,0 +1,92 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "reviews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pr_url": {
+            "type": "string"
+          },
+          "head_sha": {
+            "type": "string"
+          },
+          "review_complete": {
+            "type": "boolean"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "comments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "side": {
+                  "type": "string",
+                  "enum": [
+                    "LEFT",
+                    "RIGHT"
+                  ]
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "CRITICAL",
+                    "HIGH",
+                    "MEDIUM",
+                    "LOW"
+                  ]
+                },
+                "blocking": {
+                  "type": "boolean"
+                },
+                "body": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "line",
+                "side",
+                "severity",
+                "blocking",
+                "body"
+              ]
+            }
+          }
+        },
+        "required": [
+          "pr_url",
+          "head_sha",
+          "review_complete",
+          "summary",
+          "limitations",
+          "comments"
+        ]
+      }
+    }
+  },
+  "required": [
+    "reviews"
+  ]
+}
