@@ -3,6 +3,20 @@ import os
 import signal
 
 
+class CommandError(RuntimeError):
+    """Raised when a CLI command exits non-zero.
+
+    stderr is kept on the exception object only. Callers decide whether it is
+    safe to log; the message itself never includes it.
+    """
+
+    def __init__(self, command, returncode, stderr):
+        super().__init__(f"{command} failed (exit {returncode})")
+        self.command = command
+        self.returncode = returncode
+        self.stderr = stderr
+
+
 async def run(*args, cwd=None, payload=None, timeout=60):
     # Do not expose Slack credentials to CLI subprocesses.
     env = {k: v for k, v in os.environ.items() if not k.startswith("SLACK_")}
@@ -26,5 +40,7 @@ async def run(*args, cwd=None, payload=None, timeout=60):
         raise
     if process.returncode:
         # Avoid logging private source, tokens or ticket data from stderr.
-        raise RuntimeError(f"{args[0]} failed (exit {process.returncode})")
+        raise CommandError(
+            args[0], process.returncode, stderr.decode("utf-8", "replace")
+        )
     return stdout.decode("utf-8")

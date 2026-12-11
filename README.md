@@ -1,5 +1,7 @@
 # AI PR Reviewer
 
+![AI PR Reviewer social preview](pr-review-agent-social-preview.jpg)
+
 A lightweight Python agent that reviews GitHub pull requests using Claude Code whenever someone tags the configured reviewer in Slack with `Review PR`.
 
 The agent retrieves the PR metadata and exact source code, checks the implementation and impacted areas, verifies Linear tickets when provided, and submits the appropriate GitHub review. Slack receives a short status in the original thread, mentioning the requester.
