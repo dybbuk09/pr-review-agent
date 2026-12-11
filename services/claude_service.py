@@ -23,6 +23,9 @@ class ClaudeService:
             "Grep",
             "mcp__linear__get_issue",
             "mcp__linear__list_issues",
+            "mcp__linear__list_comments",
+            "mcp__linear__extract_images",
+            "mcp__linear__get_attachment",
         ]
         logger.info("Starting Claude review in prepared workspace: %s", workspace)
         raw = await run(

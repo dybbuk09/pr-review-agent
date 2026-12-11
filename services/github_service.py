@@ -1,10 +1,29 @@
 import json
 import logging
+import re
 from config import Config
-from services.runner import run
+from services.runner import CommandError, run
 from services.review_policy import PR_PATTERN, decision
 
 logger = logging.getLogger(__name__)
+
+# Token shapes that must never reach the logs, even inside an error message.
+_SECRET_PATTERN = re.compile(
+    r"(gh[pousr]_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+|xox[abprs]-[A-Za-z0-9-]+)"
+)
+_MAX_ERROR_CHARS = 2000
+
+
+def summarize_gh_error(stderr):
+    """Return GitHub's error text with secrets redacted and length capped.
+
+    gh prints the HTTP status and GitHub's JSON error body to stderr. The review
+    body and source code are never echoed back in that output.
+    """
+    text = _SECRET_PATTERN.sub("[REDACTED]", (stderr or "").strip())
+    if len(text) > _MAX_ERROR_CHARS:
+        text = text[:_MAX_ERROR_CHARS] + "...[truncated]"
+    return text or "(no stderr from gh)"
 
 
 class GitHubService:
@@ -147,8 +166,8 @@ class GitHubService:
             expected_base and latest["baseRefOid"] != expected_base
         ):
             return "PR_UPDATED"
-        response = json.loads(
-            await run(
+        try:
+            raw = await run(
                 "gh",
                 "api",
                 "--method",
@@ -158,7 +177,16 @@ class GitHubService:
                 "-",
                 payload=json.dumps(payload).encode(),
             )
-        )
+        except CommandError as error:
+            logger.error(
+                "GitHub review POST failed for %s (event=%s, inline_comments=%d): %s",
+                url,
+                event,
+                len(inline),
+                summarize_gh_error(error.stderr),
+            )
+            raise
+        response = json.loads(raw)
         expected = {
             "APPROVE": "APPROVED",
             "REQUEST_CHANGES": "CHANGES_REQUESTED",
